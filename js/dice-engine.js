@@ -71,7 +71,16 @@ export function rollDice({
     outcome = "failure";
   }
 
+  
   // Classificação qualitativa dos sucessos
+  const qualityLabels = {
+    marginal: "Sucesso marginal",
+    moderate: "Sucesso moderado",
+    complete: "Sucesso completo",
+    exceptional: "Sucesso excepcional",
+    phenomenal: "Sucesso fenomenal"
+  };
+
   let quality = null;
 
   if (finalSuccesses === 1) {
@@ -86,6 +95,8 @@ export function rollDice({
     quality = "phenomenal";
   }
 
+  const description = quality ? qualityLabels[quality] : null;
+
   return {
     dice: diceResults,
     difficulty,
@@ -95,6 +106,7 @@ export function rollDice({
     canceledSuccesses,
     finalSuccesses,
     outcome,
-    quality
+    quality,
+    description
   };
 }
