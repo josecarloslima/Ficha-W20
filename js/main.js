@@ -1,3 +1,4 @@
+
 /* ============ Dados do livro (W20 Core Rulebook, caps. 3 e ficha da p. 550) ============ */
 const ATTRS={Physical:['Strength','Dexterity','Stamina'],Social:['Charisma','Manipulation','Appearance'],Mental:['Perception','Intelligence','Wits']};
 const ABIL={
@@ -178,7 +179,7 @@ function formsTab(s){
   const L=s.lists;
   const tr=L.traits.map((r,i)=>`<div class="lrow bg"><input type="text" class="line" data-p="lists.traits.${i}.name" value="${esc(r.name)}" placeholder="Trait">${dots(`lists.traits.${i}.v`,5,r.v,0)}<button type="button" class="x" data-act="del" data-list="traits" data-i="${i}" aria-label="Remover">×</button></div>`).join('');
   const fe=L.fetishes.map((r,i)=>`<div class="fetwrap"><div class="lrow fet"><input type="text" class="line" data-p="lists.fetishes.${i}.name" value="${esc(r.name)}" placeholder="Item"><input type="text" class="line" data-p="lists.fetishes.${i}.lvl" value="${esc(r.lvl)}" placeholder="Nível"><input type="text" class="line" data-p="lists.fetishes.${i}.gnosis" value="${esc(r.gnosis)}" placeholder="Gnosis"><button type="button" class="x" data-act="del" data-list="fetishes" data-i="${i}" aria-label="Remover">×</button><input type="text" class="line pw" data-p="lists.fetishes.${i}.power" value="${esc(r.power)}" placeholder="Poder"></div></div>`).join('');
-  const ri=L.rites.map((r,i)=>`<div class="lrow rite"><input type="text" class="line" data-p="lists.rites.${i}.name" value="${esc(r.name)}" placeholder="Rito"><select data-p="lists.rites.${i}.lvl" data-num="1" aria-label="Nível">${[1,2,3,4,5].map(n=>`<option value="${n}"${r.lvl==n?' selected':''}>Nv ${n}</option>`).join('')}</select><button type="button" class="x" data-act="del" data-list="rites" data-i="${i}" aria-label="Remover">×</button></div>`).join('');
+  const ri=L.rites.map((r,i)=>`<div class="lrow rite"><input type="text" class="line" data-p="lists.rites.${i}.name" value="${esc(r.name)}" placeholder="Rito"><select data-p="lists.rites.${i}.lvl" data-num="1" aria-label="Nível">${[1,2,3,4,5].map(n=>`<option value="${n}"${r.lvl==n?' selected':''}>Nv ${n}</option>`).join('')} </select><button type="button" class="x" data-act="del" data-list="rites" data-i="${i}" aria-label="Remover">×</button></div>`).join('');
   const we=L.weapons.map((r,i)=>`<div class="lrow weap">${['name','roll','diff','dmg','range','rate','clip'].map(f=>`<input type="text" class="line" data-p="lists.weapons.${i}.${f}" value="${esc(r[f])}" aria-label="${f}">`).join('')}<button type="button" class="x" data-act="del" data-list="weapons" data-i="${i}" aria-label="Remover">×</button></div>`).join('');
   return `
   <div class="sec"><h2>Formas</h2></div><div class="block" id="forms">${formsHTML(s)}</div>
@@ -368,17 +369,16 @@ document.addEventListener('click',e=>{
 });
 
 /* ============ Backup (copiar, baixar, importar) ============ */
-let dl=null;
 function closeModal(){document.getElementById('overlay').classList.remove('on');}
 function backup(){
   const s=cur();const json=JSON.stringify(s,null,1);
   const m=document.getElementById('modal');
   m.innerHTML=`<h3>Backup da ficha</h3>
-   <p class="note" style="margin-top:0">As fichas ficam salvas neste navegador. Para levar para outro aparelho ou guardar uma cópia, copie o texto abaixo. Para restaurar, cole um texto de backup na caixa e use Importar.</p>
+   <p class="note" style="margin-top:0">As fichas ficam salvas neste navegador. Use Baixar backup para guardar um arquivo JSON no computador ou Copiar backup para copiar o conteúdo. Para restaurar, escolha um arquivo ou cole um backup na caixa e importe como nova ficha.</p>
    <textarea id="bk" spellcheck="false">${esc(json)}</textarea>
    <div class="acts">
-     <button type="button" class="btn" id="bkCopy">Copiar</button>
-     ${dl?'<button type="button" class="btn" id="bkDown">Baixar arquivo</button>':''}
+     <button type="button" class="btn" id="bkDown">Baixar backup</button>
+     <button type="button" class="btn" id="bkCopy">Copiar backup</button>
      <button type="button" class="btn" id="bkImp">Importar como nova ficha</button>
      <label class="btn">Escolher arquivo<input type="file" id="bkFile" accept=".json,application/json" hidden></label>
      <button type="button" class="btn" id="bkClose" style="margin-left:auto">Fechar</button>
@@ -387,8 +387,19 @@ function backup(){
   const ta=document.getElementById('bk');
   document.getElementById('bkClose').onclick=closeModal;
   document.getElementById('bkCopy').onclick=async()=>{ta.select();try{await navigator.clipboard.writeText(ta.value);toast('Copiado');}catch(e){toast('Selecionei o texto: use Ctrl+C');}};
-  const d=document.getElementById('bkDown');
-  if(d)d.onclick=async()=>{try{await dl.save({filename:'ficha-'+(s.f.name||'w20').replace(/[^\w-]+/g,'_')+'.json',data:ta.value});toast('Arquivo salvo');}catch(e){toast('Download cancelado');}};
+  document.getElementById('bkDown').onclick=()=>{
+    const nome=(s.f.name||'w20').replace(/[^\w-]+/g,'_');
+    const blob=new Blob([ta.value],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='ficha-'+nome+'.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast('Backup baixado');
+  };
   const imp=txt=>{
     try{const o=normalize(JSON.parse(txt));if(!o)throw 0;o.id=uid();store.sheets.push(o);store.cur=o.id;persist();closeModal();render();toast('Ficha importada');}
     catch(e){toast('Texto inválido: cole o backup completo');}
@@ -405,7 +416,6 @@ function start(d){
   store=(d&&d.store&&Array.isArray(d.store.sheets)&&d.store.sheets.length?d.store:null)||loadLS();
   if(!store){const n=newSheet();store={cur:n.id,sheets:[n]};}
   render();
-  window.claude?.use?.('downloads').then(x=>{dl=x||null;}).catch(()=>{});
 }
 addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab){tab=h;render();}});
 if(window.claude?.hot?.snapshot)window.claude.hot.snapshot(()=>({store}));
