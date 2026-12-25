@@ -13,7 +13,9 @@ export function rollDice({
   dice,
   difficulty = 6,
   specialty = false,
-  results = null
+  results = null,
+  willpowerSuccess = false,
+  rollType = "standard"
 }) {
   // Validação dos parâmetros
   if (!Number.isInteger(dice) || dice < 0) {
@@ -24,6 +26,35 @@ export function rollDice({
     throw new Error("A dificuldade deve ser um inteiro entre 2 e 10.");
   }
 
+  if (typeof specialty !== "boolean") {
+    throw new Error("Especialidade deve ser true ou false.");
+  }
+
+  if (typeof willpowerSuccess !== "boolean") {
+    throw new Error("O uso de Força de Vontade deve ser true ou false.");
+  }
+
+  const validRollTypes = [
+    "standard",
+    "damage",
+    "gift_activation"
+  ];
+
+  if (!validRollTypes.includes(rollType)) {
+    throw new Error("Tipo de rolagem inválido.");
+  }
+
+  // Restrições da Força de Vontade
+  if (
+    willpowerSuccess &&
+    rollType !== "standard"
+  ) {
+    throw new Error(
+      "Força de Vontade não pode conceder sucesso automático neste tipo de rolagem."
+    );
+  }
+
+  // Validação dos resultados manuais
   if (results !== null) {
     if (!Array.isArray(results) || results.length !== dice) {
       throw new Error("A quantidade de resultados manuais deve corresponder à parada de dados.");
@@ -42,7 +73,7 @@ export function rollDice({
         () => Math.floor(Math.random() * 10) + 1
       );
 
-  // Contabilização dos resultados
+  // Contabilização dos resultados dos dados
   let rawSuccesses = 0;
   let ones = 0;
 
@@ -58,7 +89,13 @@ export function rollDice({
 
   // Cada resultado 1 cancela um sucesso
   const canceledSuccesses = Math.min(ones, rawSuccesses);
-  const finalSuccesses = rawSuccesses - canceledSuccesses;
+  const remainingSuccesses = rawSuccesses - canceledSuccesses;
+
+  // Sucesso automático de Força de Vontade
+  const willpowerSuccesses = willpowerSuccess ? 1 : 0;
+
+  // Resultado final
+  const finalSuccesses = remainingSuccesses + willpowerSuccesses;
 
   // Classificação mecânica
   let outcome;
@@ -71,7 +108,6 @@ export function rollDice({
     outcome = "failure";
   }
 
-  
   // Classificação qualitativa dos sucessos
   const qualityLabels = {
     marginal: "Sucesso marginal",
@@ -101,9 +137,11 @@ export function rollDice({
     dice: diceResults,
     difficulty,
     specialty,
+    rollType,
     rawSuccesses,
     ones,
     canceledSuccesses,
+    willpowerSuccesses,
     finalSuccesses,
     outcome,
     quality,
