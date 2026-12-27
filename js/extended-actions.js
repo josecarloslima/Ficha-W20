@@ -33,6 +33,11 @@ export function createExtendedAction({ requiredSuccesses }) {
 
 // Registra o resultado de uma rolagem na ação estendida
 export function registerExtendedRoll(action, rollResult) {
+
+  // Valida a existência da ação
+  if (!action || typeof action !== "object") {
+    throw new Error("Ação estendida inválida.");
+  }
   
 if (
   !Number.isInteger(action.requiredSuccesses) ||
@@ -59,13 +64,6 @@ if (
   action.accumulatedSuccesses < action.requiredSuccesses
 ) {
   throw new Error("Estado da ação estendida inconsistente.");
-}
-
-// Só ações em andamento podem receber novas rolagens
-if (action.status !== "in_progress") {
-  throw new Error(
-    "Não é possível registrar rolagens em uma ação que não está em andamento."
-  );
 }
 
 // Só ações em andamento podem receber novas rolagens

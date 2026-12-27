@@ -1,115 +1,114 @@
+import assert from "node:assert/strict";
 
 import {
   createExtendedAction,
   registerExtendedRoll
 } from "./extended-actions.js";
 
-let action = createExtendedAction({
+// Teste 1: criação da ação
+const initialAction = createExtendedAction({
   requiredSuccesses: 5
 });
 
-console.log("Estado inicial:", action);
+assert.equal(initialAction.requiredSuccesses, 5);
+assert.equal(initialAction.accumulatedSuccesses, 0);
+assert.equal(initialAction.rollCount, 0);
+assert.equal(initialAction.status, "in_progress");
 
-// Primeira rolagem: 2 sucessos
-action = registerExtendedRoll(action, {
+// Teste 2: acumula sucessos
+const round1 = registerExtendedRoll(initialAction, {
   outcome: "success",
   finalSuccesses: 2
 });
 
-console.log("Após 2 sucessos:", action);
+assert.equal(round1.accumulatedSuccesses, 2);
+assert.equal(round1.rollCount, 1);
+assert.equal(round1.status, "in_progress");
 
-// Segunda rolagem: falha comum
-action = registerExtendedRoll(action, {
+// Teste 3: falha normal preserva o progresso
+const round2 = registerExtendedRoll(round1, {
   outcome: "failure",
   finalSuccesses: 0
 });
 
-console.log("Após falha comum:", action);
+assert.equal(round2.accumulatedSuccesses, 2);
+assert.equal(round2.rollCount, 2);
 
-// Terceira rolagem: 3 sucessos
-action = registerExtendedRoll(action, {
+// Teste 4: alcançar a meta conclui a ação
+const round3 = registerExtendedRoll(round2, {
   outcome: "success",
   finalSuccesses: 3
 });
 
-console.log("Após alcançar a meta:", action);
+assert.equal(round3.accumulatedSuccesses, 5);
+assert.equal(round3.status, "completed");
+assert.equal(round3.lastRollOutcome, "success");
 
-
-console.log("\n--- TESTE DE FALHA CRÍTICA ---");
-
-let botchAction = createExtendedAction({
+// Teste 5: falha crítica zera o progresso
+const botchStart = createExtendedAction({
   requiredSuccesses: 5
 });
 
-// Acumula 3 sucessos
-botchAction = registerExtendedRoll(botchAction, {
+const botchProgress = registerExtendedRoll(botchStart, {
   outcome: "success",
   finalSuccesses: 3
 });
 
-console.log("Antes da falha crítica:", botchAction);
-
-// O personagem sofre uma falha crítica
-botchAction = registerExtendedRoll(botchAction, {
+const botchResult = registerExtendedRoll(botchProgress, {
   outcome: "botch",
   finalSuccesses: 0
 });
 
-console.log("Depois da falha crítica:", botchAction);
+assert.equal(botchResult.accumulatedSuccesses, 0);
+assert.equal(botchResult.status, "in_progress");
+assert.equal(botchResult.lastRollOutcome, "botch");
 
-console.log("\n--- TESTE DE IMUTABILIDADE ---");
+// Teste 6: preserva a imutabilidade
+assert.equal(initialAction.accumulatedSuccesses, 0);
+assert.equal(initialAction.rollCount, 0);
+assert.notEqual(initialAction, round1);
 
-const originalAction = createExtendedAction({
-  requiredSuccesses: 5
+// Teste 7: rejeita meta inválida
+assert.throws(() => {
+  createExtendedAction({
+    requiredSuccesses: 0
+  });
 });
 
-const updatedAction = registerExtendedRoll(originalAction, {
-  outcome: "success",
-  finalSuccesses: 2
-});
-
-console.log("Objeto original:", originalAction);
-console.log("Novo objeto:", updatedAction);
-console.log(
-  "São objetos diferentes?",
-  originalAction !== updatedAction
-);
-
-
-console.log("\n--- TESTE DE VALIDAÇÕES ---");
-
-// Teste 1: meta inválida
-try {
-  createExtendedAction({ requiredSuccesses: 0 });
-} catch (error) {
-  console.log("Meta inválida rejeitada:", error.message);
-}
-
-// Teste 2: resultado de rolagem inconsistente
-try {
+// Teste 8: rejeita resultado inconsistente
+assert.throws(() => {
   registerExtendedRoll(
-    createExtendedAction({ requiredSuccesses: 5 }),
+    initialAction,
     { outcome: "success", finalSuccesses: 0 }
   );
-} catch (error) {
-  console.log("Resultado inconsistente rejeitado:", error.message);
-}
+});
 
-// Teste 3: ação concluída não pode receber novas rolagens
-try {
-  const completed = {
-    requiredSuccesses: 5,
-    accumulatedSuccesses: 5,
-    rollCount: 2,
-    status: "completed",
-    lastRollOutcome: "success",
-    lastRollSuccesses: 3
-  };
+// Teste 9: não permite continuar ação concluída
+assert.throws(() => {
+  registerExtendedRoll(
+    round3,
+    { outcome: "success", finalSuccesses: 2 }
+  );
+});
 
-  registerExtendedRoll(completed, {
-    outcome: "success",
-    finalSuccesses: 2
-  });
-} catch (error) {
-  console.log("Ação concluída protegida:", error.message);
-}
+// Teste 10: rejeita ação inexistente
+assert.throws(() => {
+  registerExtendedRoll(
+    null,
+    { outcome: "success", finalSuccesses: 2 }
+  );
+});
+
+// Teste 11: rejeita estado inconsistente
+assert.throws(() => {
+  registerExtendedRoll(
+    {
+      ...initialAction,
+      accumulatedSuccesses: 5,
+      status: "in_progress"
+    },
+    { outcome: "success", finalSuccesses: 2 }
+  );
+});
+
+console.log("Todos os testes de ações estendidas passaram!");

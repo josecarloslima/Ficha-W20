@@ -56,6 +56,22 @@ export function registerExtendedResistedRoll(
     throw new Error("Esta disputa já foi concluída.");
   }
 
+  // Valida a estrutura e os valores do estado da disputa
+if (
+  !Number.isInteger(action.requiredSuccesses) ||
+  action.requiredSuccesses < 1 ||
+  !Number.isInteger(action.rollCount) ||
+  action.rollCount < 0 ||
+  !action.participantA ||
+  !action.participantB ||
+  !Number.isInteger(action.participantA.accumulatedSuccesses) ||
+  action.participantA.accumulatedSuccesses < 0 ||
+  !Number.isInteger(action.participantB.accumulatedSuccesses) ||
+  action.participantB.accumulatedSuccesses < 0
+) {
+  throw new Error("O estado da disputa está inconsistente.");
+}
+
   // Valida os resultados recebidos do motor
   function validateRollResult(result, participant) {
     if (!result || typeof result !== "object") {

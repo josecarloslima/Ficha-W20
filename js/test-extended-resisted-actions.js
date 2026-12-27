@@ -97,4 +97,40 @@ assert.equal(initialAction.participantA.accumulatedSuccesses, 0);
 assert.equal(initialAction.participantB.accumulatedSuccesses, 0);
 assert.equal(initialAction.rollCount, 0);
 
+// Teste 11: rejeita progresso negativo
+assert.throws(() => {
+  registerExtendedResistedRoll(
+    {
+      ...initialAction,
+      participantA: { accumulatedSuccesses: -1 }
+    },
+    { outcome: "success", finalSuccesses: 2 },
+    { outcome: "success", finalSuccesses: 1 }
+  );
+});
+
+// Teste 12: rejeita contador de rodadas inválido
+assert.throws(() => {
+  registerExtendedResistedRoll(
+    {
+      ...initialAction,
+      rollCount: -1
+    },
+    { outcome: "success", finalSuccesses: 2 },
+    { outcome: "success", finalSuccesses: 1 }
+  );
+});
+
+// Teste 13: rejeita participante ausente
+assert.throws(() => {
+  registerExtendedResistedRoll(
+    {
+      ...initialAction,
+      participantB: null
+    },
+    { outcome: "success", finalSuccesses: 2 },
+    { outcome: "success", finalSuccesses: 1 }
+  );
+});
+
 console.log("Todos os testes de ações resistidas estendidas passaram!");
