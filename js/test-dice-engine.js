@@ -141,6 +141,28 @@ const phenomenalRoll = rollDice({
 assert.equal(phenomenalRoll.quality, "phenomenal");
 assert.equal(phenomenalRoll.description, "Sucesso fenomenal");
 
+// Teste 22: rolagem de dano não recebe classificação qualitativa
+const damageRoll = rollDice({
+  dice: 2,
+  rollType: "damage",
+  results: [7, 8]
+});
+
+assert.equal(damageRoll.finalSuccesses, 2);
+assert.equal(damageRoll.quality, null);
+assert.equal(damageRoll.description, null);
+
+// Teste 23: ativação de Dom mantém classificação qualitativa
+const giftRoll = rollDice({
+  dice: 2,
+  rollType: "gift_activation",
+  results: [6, 7]
+});
+
+assert.equal(giftRoll.finalSuccesses, 2);
+assert.equal(giftRoll.quality, "moderate");
+assert.equal(giftRoll.description, "Sucesso moderado");
+
 // Teste 17: rejeita especialidade inválida
 assert.throws(() => {
   rollDice({

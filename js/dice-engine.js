@@ -109,6 +109,7 @@ export function rollDice({
   }
 
   // Classificação qualitativa dos sucessos
+  // Classificação qualitativa dos sucessos
   const qualityLabels = {
     marginal: "Sucesso marginal",
     moderate: "Sucesso moderado",
@@ -119,16 +120,18 @@ export function rollDice({
 
   let quality = null;
 
-  if (finalSuccesses === 1) {
-    quality = "marginal";
-  } else if (finalSuccesses === 2) {
-    quality = "moderate";
-  } else if (finalSuccesses === 3) {
-    quality = "complete";
-  } else if (finalSuccesses === 4) {
-    quality = "exceptional";
-  } else if (finalSuccesses >= 5) {
-    quality = "phenomenal";
+  if (rollType !== "damage") {
+    if (finalSuccesses === 1) {
+      quality = "marginal";
+    } else if (finalSuccesses === 2) {
+      quality = "moderate";
+    } else if (finalSuccesses === 3) {
+      quality = "complete";
+    } else if (finalSuccesses === 4) {
+      quality = "exceptional";
+    } else if (finalSuccesses >= 5) {
+      quality = "phenomenal";
+    }
   }
 
   const description = quality ? qualityLabels[quality] : null;
