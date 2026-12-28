@@ -1,3 +1,4 @@
+import { rollDice } from './dice-engine.js';
 
 /* ============ Dados do livro (W20 Core Rulebook, caps. 3 e ficha da p. 550) ============ */
 const ATTRS={Physical:['Strength','Dexterity','Stamina'],Social:['Charisma','Manipulation','Appearance'],Mental:['Perception','Intelligence','Wits']};
